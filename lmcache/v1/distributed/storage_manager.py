@@ -16,6 +16,7 @@ from lmcache.v1.distributed.api import (
     DEFAULT_ATTN_WINDOW_DESC,
     AttnWindowDesc,
     MemoryLayoutDesc,
+    ObjectGroupLayoutDesc,
     ObjectKey,
     PrefetchHandle,
     PrefetchMode,
@@ -399,7 +400,7 @@ class StorageManager:
     def submit_prefetch_task(
         self,
         keys: list[ObjectKey],
-        layout_desc: MemoryLayoutDesc,
+        layout_desc: MemoryLayoutDesc | ObjectGroupLayoutDesc,
         extra_count: int = 0,
         external_request_id: str = "",
         policy: TrimPolicy = TrimPolicy.PREFIX,
@@ -411,7 +412,9 @@ class StorageManager:
 
         Args:
             keys: Object keys to prefetch.
-            layout_desc: Memory layout description.
+            layout_desc: Memory layout description. A singular descriptor
+                applies uniformly to all object groups; a grouped descriptor
+                preserves each object group's physical layout.
             extra_count: Extra workers (on top of the default
                 1) that will independently retrieve the same
                 key.  Total locks = 1 + extra_count.

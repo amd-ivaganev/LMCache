@@ -10,6 +10,7 @@ import torch
 from lmcache.v1.distributed.api import (
     AttnWindowDesc,
     MemoryLayoutDesc,
+    ObjectGroupLayoutDesc,
     ObjectKey,
     PrefetchHandle,
     TrimPolicy,
@@ -78,6 +79,24 @@ class TestMemoryLayoutDesc:
         )
         out = _roundtrip(d)
         assert out == d
+
+    def test_object_group_layout_roundtrip(self) -> None:
+        layouts = ObjectGroupLayoutDesc(
+            layouts=(
+                MemoryLayoutDesc(
+                    shapes=[torch.Size([2, 3])],
+                    dtypes=[torch.float16],
+                ),
+                MemoryLayoutDesc(
+                    shapes=[torch.Size([4, 3])],
+                    dtypes=[torch.bfloat16],
+                ),
+            )
+        )
+
+        out = _roundtrip(layouts)
+
+        assert out == layouts
 
 
 class TestPrefetchHandle:
